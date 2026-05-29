@@ -15,7 +15,7 @@ function parseRequire(req) {
   return { name: m[1], optional: /;\s*extra\s*==/.test(req) };
 }
 
-export async function ingestPypi(name, { now } = {}) {
+export async function ingestPypi(name, { now, knowledge } = {}) {
   const meta = await fetchJson(`https://pypi.org/pypi/${encodeURIComponent(name)}/json`);
   if (!meta.ok) return { skipped: [{ source: `pypi:${name}`, reason: meta.error }] };
   const info = meta.data.info ?? {};
@@ -55,5 +55,27 @@ export async function ingestPypi(name, { now } = {}) {
     evidence: { title: "requires_dist", url: `https://pypi.org/project/${name}/` }
   }));
 
-  return { objects: [obj], edges, deps: depNames.map((d) => ({ registry: "pypi", name: d })) };
+  const objects = [obj];
+  // Real documentation: PyPI's long description is the project README.
+  if (knowledge && info.description && info.description.length > 200) {
+    const md = (info.description_content_type || "").includes("markdown");
+    objects.push(finalize({
+      akp: "0.1",
+      id: `akp:${NS}:knowledge:${slug}-readme@${version}`,
+      type: "knowledge",
+      kind: "documentation",
+      name: `${info.name || name} — documentation`,
+      slug: `${slug}-readme`,
+      version,
+      summary: (info.summary || `Documentation for the ${name} Python package.`).slice(0, 280),
+      publisher: { domain: "pypi.org", name: "PyPI" },
+      license,
+      tags: ["python", "documentation", "pypi"],
+      content: { format: md ? "markdown" : "text", body: info.description.slice(0, 40000), wordCount: (info.description.match(/\S+/g) || []).length },
+      audience: ["intermediate", "agent"],
+      relationships: [{ type: "references", to: obj.id, weight: 0.9 }]
+    }, { generator: GEN, sources: [{ title: name, url: `https://pypi.org/project/${name}/` }], now }));
+  }
+
+  return { objects, edges, deps: depNames.map((d) => ({ registry: "pypi", name: d })) };
 }

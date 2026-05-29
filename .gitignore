@@ -1,6 +1,7 @@
 node_modules/
 examples/dist/
 content/
+content-*/
 *.log
 .DS_Store
 __pycache__/

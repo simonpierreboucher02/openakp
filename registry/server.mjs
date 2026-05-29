@@ -17,15 +17,38 @@ import { baseAkidOf } from "./lib/util.mjs";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..");
 
-export function createRegistry({ root } = {}) {
-  const wsRoot = root ?? join(REPO, "examples");
-  const ws = loadWorkspace(wsRoot);
+// Merge several loaded workspaces into one (dedupe objects by AKID, edges by
+// from|type|to). Lets the registry serve content assembled from many generators.
+function mergeWorkspaces(list) {
+  if (list.length === 1) return list[0];
+  const byId = new Map(), byBase = new Map(), nodes = new Map();
+  const edges = []; const seenEdge = new Set();
+  for (const ws of list) {
+    for (const o of ws.objects) {
+      if (byId.has(o.id)) continue;
+      byId.set(o.id, o);
+      const base = o.id.replace(/@[^@#]*$/, "").replace(/#.*$/, "");
+      if (!byBase.has(base)) byBase.set(base, []);
+      byBase.get(base).push(o);
+    }
+    for (const e of ws.edges) { const k = `${e.from}|${e.type}|${e.to}`; if (!seenEdge.has(k)) { seenEdge.add(k); edges.push(e); } }
+  }
+  const objects = [...byId.values()];
+  for (const o of objects) nodes.set(o.id, { id: o.id, type: o.type, name: o.name, resolved: true });
+  for (const e of edges) for (const ref of [e.from, e.to]) if (!nodes.has(ref)) nodes.set(ref, { id: ref, type: null, name: null, resolved: false });
+  return { root: list.map((w) => w.root).join(","), objects, edges, byId, byBase, nodes };
+}
+
+export function createRegistry({ root, roots } = {}) {
+  const rootList = (roots && roots.length ? roots : [root ?? join(REPO, "examples")]);
+  const ws = mergeWorkspaces(rootList.map((r) => loadWorkspace(r)));
   const ajv = buildAjv();
 
-  // Load verification records, grouped by base AKID (namespace:type:name).
+  // Load verification records (across all roots), grouped by base AKID.
   const vById = new Map();
-  const vDir = join(wsRoot, "verification");
-  if (existsSync(vDir)) {
+  for (const r of rootList) {
+    const vDir = join(r, "verification");
+    if (!existsSync(vDir)) continue;
     for (const f of walk(vDir, ".json")) {
       try {
         const rec = JSON.parse(readFileSync(f, "utf8"));
@@ -283,8 +306,10 @@ if (isMain) {
   const args = process.argv.slice(2);
   const get = (flag, def) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : def; };
   const port = Number(get("--port", process.env.PORT ?? 8787));
-  const root = get("--root", undefined);
-  const { server, ws } = createRegistry({ root });
+  // collect every --root (repeatable) and any comma-separated lists
+  const roots = [];
+  args.forEach((a, i) => { if (a === "--root" && args[i + 1]) roots.push(...args[i + 1].split(",")); });
+  const { server, ws } = createRegistry(roots.length ? { roots } : {});
   server.listen(port, () => {
     console.log(`OpenAKP registry on http://localhost:${port}  (${ws.objects.length} objects, ${ws.edges.length} edges)`);
     console.log(`  GET /v0/search?q=docker   /v0/objects/{akid}   /v0/graph/{akid}   /v0/verification/{akid}`);

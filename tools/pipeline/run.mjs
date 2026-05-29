@@ -41,6 +41,7 @@ const CONCURRENCY = Number(arg("--concurrency", 6));
 const CLEAN = has("--clean");
 const USE_GITHUB = !has("--no-github");
 const WITH_EXAMPLES = !has("--no-examples");
+const KNOWLEDGE = has("--knowledge");
 const TOKEN = process.env.GITHUB_TOKEN;
 
 const INGESTERS = {
@@ -83,7 +84,7 @@ async function main() {
     const results = await runPool(batch, async (it) => {
       const fn = INGESTERS[it.registry];
       if (!fn) return { skipped: [{ source: key(it), reason: "unknown registry" }] };
-      return fn(it.name, { now, token: TOKEN });
+      return fn(it.name, { now, token: TOKEN, knowledge: KNOWLEDGE });
     }, CONCURRENCY);
 
     const nextSet = new Map();

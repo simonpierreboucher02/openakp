@@ -13,7 +13,7 @@ const PLATFORMS = ["common", "linux", "osx", "windows"];
 const OS = { common: ["any"], linux: ["linux"], osx: ["macos"], windows: ["windows"] };
 const RAW = (p, cmd) => `https://raw.githubusercontent.com/tldr-pages/tldr/main/pages/${p}/${encodeURIComponent(cmd)}.md`;
 
-function parsePage(md) {
+export function parsePage(md) {
   const lines = md.split("\n");
   let title = null;
   const descLines = [];
@@ -37,19 +37,14 @@ function parsePage(md) {
   return { title, description: descLines.join(" "), steps };
 }
 
-export async function ingestTldr(cmd, { now } = {}) {
-  let page = null, platform = null;
-  for (const p of PLATFORMS) {
-    const res = await fetchText(RAW(p, cmd), { retries: 1 });
-    if (res.ok) { page = parsePage(res.text); platform = p; break; }
-  }
-  if (!page) return { skipped: [{ source: `tldr:${cmd}`, reason: "page not found on any platform" }] };
-  if (!page.steps.length) return { skipped: [{ source: `tldr:${cmd}`, reason: "no parseable examples" }] };
-
+// Build a Skill object from an already-parsed tldr page. Shared by ingestTldr
+// (per-command) and skills-bulk.mjs (the whole tldr corpus). Returns null if the
+// page has no usable examples.
+export function skillFromPage(cmd, platform, page, now) {
+  if (!page || !page.steps.length) return null;
   const title = page.title || cmd;
   const slug = slugify(`use-${title}`);
-
-  const obj = finalize({
+  return finalize({
     akp: "0.1",
     id: `akp:${NS}:skill:${slug}@0.1.0`,
     type: "skill",
@@ -66,6 +61,16 @@ export async function ingestTldr(cmd, { now } = {}) {
     riskLevel: "low",
     scores: { confidence: 0.55, community: 0.6 }
   }, { generator: GEN, sources: [{ title: `tldr: ${title}`, url: `https://github.com/tldr-pages/tldr/blob/main/pages/${platform}/${cmd}.md` }], now });
+}
 
-  return { objects: [obj], edges: [], deps: [] };
+export async function ingestTldr(cmd, { now } = {}) {
+  for (const p of PLATFORMS) {
+    const res = await fetchText(RAW(p, cmd), { retries: 1 });
+    if (res.ok) {
+      const obj = skillFromPage(cmd, p, parsePage(res.text), now);
+      if (obj) return { objects: [obj], edges: [], deps: [] };
+      return { skipped: [{ source: `tldr:${cmd}`, reason: "no parseable examples" }] };
+    }
+  }
+  return { skipped: [{ source: `tldr:${cmd}`, reason: "page not found on any platform" }] };
 }

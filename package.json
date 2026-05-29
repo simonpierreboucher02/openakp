@@ -18,6 +18,7 @@
     "test": "node tools/validate.mjs && node tools/build-catalog.mjs --check",
     "registry": "node registry/server.mjs",
     "registry:content": "node registry/server.mjs --root content",
+    "registry:full": "node registry/server.mjs --root content --root content-bfs --root content-skills --root content-extra --root examples",
     "pipeline": "node tools/pipeline/run.mjs",
     "pipeline:crates": "node tools/pipeline/crates-dump.mjs",
     "web": "node web/serve.mjs",

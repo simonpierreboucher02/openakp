@@ -14,7 +14,7 @@ function repoUrl(repository) {
   return u.replace(/^git\+/, "").replace(/^git:\/\//, "https://").replace(/\.git$/, "");
 }
 
-export async function ingestNpm(name, { now } = {}) {
+export async function ingestNpm(name, { now, knowledge } = {}) {
   const meta = await fetchJson(`https://registry.npmjs.org/${encodeURIComponent(name).replace("%40", "@")}`);
   if (!meta.ok) return { skipped: [{ source: `npm:${name}`, reason: meta.error }] };
   const doc = meta.data;
@@ -71,7 +71,28 @@ export async function ingestNpm(name, { now } = {}) {
     evidence: { title: "package.json dependencies", url: `https://www.npmjs.com/package/${name}` }
   }));
 
-  return { objects: [obj], edges, deps: deps.map((d) => ({ registry: "npm", name: d })) };
+  const objects = [obj];
+  // Real documentation: the npm packument carries the package README.
+  if (knowledge && typeof doc.readme === "string" && doc.readme.length > 200) {
+    objects.push(finalize({
+      akp: "0.1",
+      id: `akp:${NS}:knowledge:${slug}-readme@${version}`,
+      type: "knowledge",
+      kind: "documentation",
+      name: `${name} — documentation`,
+      slug: `${slug}-readme`,
+      version,
+      summary: (doc.description || `Documentation for the ${name} npm package.`).slice(0, 280),
+      publisher: { domain: "npmjs.org", name: "npm" },
+      license,
+      tags: ["javascript", "documentation", "npm"],
+      content: { format: "markdown", body: doc.readme.slice(0, 40000), wordCount: (doc.readme.match(/\S+/g) || []).length },
+      audience: ["intermediate", "agent"],
+      relationships: [{ type: "references", to: obj.id, weight: 0.9 }]
+    }, { generator: GEN, sources: [{ title: name, url: `https://www.npmjs.com/package/${name}` }], now }));
+  }
+
+  return { objects, edges, deps: deps.map((d) => ({ registry: "npm", name: d })) };
 }
 
 function dedupeTags(tags) {
