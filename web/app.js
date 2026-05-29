@@ -352,7 +352,7 @@ function renderObjectPage(o, n) {
   $objectView.innerHTML = `
     <div class="obj-back" data-back>← Back to OpenAKP</div>
     <div class="d-crumb"><span data-back>Registry</span> <span class="sep">/</span> <span>${escapeHtml(o.type)}</span> <span class="sep">/</span> <span class="cur">${escapeHtml(o.slug || o.name)}</span></div>
-    <div class="d-head"><span class="d-type">${escapeHtml(o.type)}</span>${o.scores ? `<span class="d-qpill">quality ${(qualityScore(o.scores) ?? 0).toFixed(2)}</span>` : ""}</div>
+    <div class="d-head"><span class="d-type">${escapeHtml(o.type)}</span>${o.scores ? `<span class="d-qpill">quality ${(quality(o.scores) ?? 0).toFixed(2)}</span>` : ""}</div>
     <div class="d-title">${escapeHtml(o.name)}</div>
     <div class="d-akid">${escapeHtml(o.id)} <span class="copy" data-copy="${escapeHtml(o.id)}">copy</span>${rawLink ? ` <a class="copy" href="${escapeHtml(rawLink)}" target="_blank" rel="noopener">raw JSON ↗</a>` : ""}</div>
     <div class="d-meta">${escapeHtml(o.publisher?.name || o.publisher?.domain || "")} · ${escapeHtml(o.license || "")} ${o.tags?.length ? "· " + o.tags.slice(0, 8).join(", ") : ""}</div>
@@ -378,7 +378,11 @@ async function showObject(akid) {
   const [o, n] = await Promise.all([getObject(akid), getNeighbors(akid)]);
   if (!o) { $objectView.innerHTML = `<div class="obj-back" data-back>← Back to OpenAKP</div><div class="d-loading">Couldn't load <code>${escapeHtml(akid)}</code>.<br><span class="dim">Run <code>npm run registry</code> for full detail.</span></div>`; return; }
   currentObject = { o, n };
-  renderObjectPage(o, n);
+  try {
+    renderObjectPage(o, n);
+  } catch (e) {
+    $objectView.innerHTML = `<div class="obj-back" data-back>← Back to OpenAKP</div><div class="d-loading">Failed to render <code>${escapeHtml(akid)}</code>.<br><span class="dim">${escapeHtml(e.message)}</span></div>`;
+  }
 }
 function goLanding() { $objectView.hidden = true; $landing.hidden = false; currentObject = null; }
 function route() {
