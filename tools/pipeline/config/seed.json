@@ -1,0 +1,57 @@
+{
+  "description": "Curated real source packages. The pipeline fetches these from live registries and follows their real dependencies (BFS) to grow the graph. `tldr` entries are command names whose tldr-pages become Skill objects.",
+  "sources": {
+    "npm": [
+      "react", "next", "express", "vue", "svelte", "typescript",
+      "vite", "webpack", "eslint", "prettier", "axios", "lodash",
+      "zod", "tailwindcss", "fastify", "ajv", "commander", "chalk"
+    ],
+    "pypi": [
+      "requests", "flask", "django", "fastapi", "numpy", "pandas",
+      "pydantic", "sqlalchemy", "httpx", "rich", "pytest", "uvicorn"
+    ],
+    "cargo": [
+      "serde", "tokio", "clap", "reqwest", "rand", "anyhow",
+      "axum", "ripgrep", "tracing", "regex"
+    ],
+    "go": [
+      "github.com/gin-gonic/gin", "github.com/spf13/cobra", "github.com/stretchr/testify",
+      "golang.org/x/text", "github.com/prometheus/client_golang", "github.com/sirupsen/logrus"
+    ],
+    "gem": [
+      "rails", "rake", "bundler", "rspec", "sinatra", "puma",
+      "devise", "nokogiri", "sidekiq", "jekyll"
+    ],
+    "maven": [
+      "com.google.guava:guava", "org.apache.commons:commons-lang3",
+      "com.fasterxml.jackson.core:jackson-databind", "org.springframework:spring-core",
+      "com.squareup.okhttp3:okhttp", "junit:junit", "org.slf4j:slf4j-api"
+    ],
+    "brew": [
+      "git", "node", "python", "wget", "ffmpeg", "jq",
+      "ripgrep", "fd", "htop", "tmux", "neovim", "go"
+    ],
+    "composer": [
+      "laravel/framework", "symfony/symfony", "guzzlehttp/guzzle",
+      "monolog/monolog", "phpunit/phpunit", "doctrine/orm"
+    ],
+    "nuget": [
+      "Newtonsoft.Json", "Serilog", "AutoMapper", "Polly",
+      "Dapper", "xunit", "FluentValidation", "MediatR"
+    ],
+    "github": [
+      "docker/cli", "kubernetes/kubernetes", "pytorch/pytorch", "ollama/ollama"
+    ],
+    "tldr": [
+      "docker", "git", "curl", "tar", "ssh", "kubectl", "ffmpeg", "grep",
+      "find", "rsync", "systemctl", "psql", "npm", "node", "python", "go",
+      "cargo", "jq", "sed", "awk", "ls", "chmod", "ip", "openssl",
+      "git-rebase", "git-stash", "docker-compose", "helm", "terraform",
+      "ansible", "make", "gcc", "vim", "tmux", "wget", "nmap"
+    ],
+    "cheat": [
+      "scp", "lsof", "netstat", "dd", "ssh-keygen", "gpg",
+      "iptables", "crontab", "rsync", "xargs", "du", "df"
+    ]
+  }
+}

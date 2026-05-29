@@ -1,0 +1,6 @@
+[
+  { "type": "uses", "from": "akp:com.docker:skill:run-container@1.0.0", "to": "akp:com.docker:capability:docker-cli@1.0.0", "weight": 1.0 },
+  { "type": "depends_on", "from": "akp:com.vercel:skill:deploy-nextjs@1.0.0", "to": "akp:org.nodejs:capability:node@22.0.0", "weight": 0.8 },
+  { "type": "references", "from": "akp:org.openakp:knowledge:protocol-overview@0.1.0", "to": "akp:org.openakp:capability:discovery-manifest@0.1.0", "weight": 0.9 },
+  { "type": "built_with", "from": "akp:com.anthropic:capability:messages-api@1.2.0", "to": "akp:org.python:capability:python@3.13.0", "weight": 0.5 }
+]

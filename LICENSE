@@ -1,0 +1,18 @@
+OpenAKP is dual-licensed by component:
+
+1. The SPECIFICATION (everything under spec/ and the JSON Schemas under schemas/)
+   is licensed under the Creative Commons Attribution 4.0 International License
+   (CC-BY-4.0). See https://creativecommons.org/licenses/by/4.0/.
+   You may copy, redistribute, adapt, and build upon the specification, including
+   for commercial purposes, provided you give appropriate credit to OpenAKP.
+
+2. The REFERENCE CODE (everything under tools/ and the repository's build/config
+   files) is licensed under the Apache License, Version 2.0. See
+   https://www.apache.org/licenses/LICENSE-2.0.
+
+3. The EXAMPLE OBJECTS under examples/ are provided under CC-BY-4.0 and are
+   illustrative; example publisher domains and metrics are for demonstration.
+
+SPDX-License-Identifier: Apache-2.0 AND CC-BY-4.0
+
+Copyright (c) 2026 The OpenAKP contributors.

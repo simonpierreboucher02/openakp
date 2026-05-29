@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.openakp.org/v0.1/workflow.schema.json",
+  "title": "OpenAKP Workflow Object",
+  "description": "A multi-stage process composed of skills and sub-workflows that an agent can execute end-to-end.",
+  "type": "object",
+  "allOf": [{ "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/envelope" }],
+  "unevaluatedProperties": false,
+  "required": ["goal", "stages"],
+  "properties": {
+    "type": { "const": "workflow" },
+    "goal": { "type": "string", "minLength": 1 },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "description": { "type": "string" },
+          "required": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "description": "Ordered stages. Execution order is derived from `dependsOn`; absent dependencies imply sequential order.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/slug" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "skill": {
+            "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/akid",
+            "description": "The skill (or sub-workflow) AKID this stage executes."
+          },
+          "dependsOn": {
+            "type": "array",
+            "description": "IDs of stages that must complete before this one (forms a DAG).",
+            "items": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/slug" }
+          },
+          "optional": { "type": "boolean", "default": false },
+          "produces": { "type": "array", "items": { "type": "string" } },
+          "consumes": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "estimatedRuntime": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/duration" },
+    "estimatedCost": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/money" },
+    "riskLevel": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/riskLevel" }
+  }
+}

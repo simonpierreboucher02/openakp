@@ -1,0 +1,21 @@
+{
+  "akp": "0.1",
+  "id": "akp:org.openakp:capability:discovery-manifest@0.1.0",
+  "type": "capability",
+  "name": "OpenAKP Discovery Manifest",
+  "slug": "discovery-manifest",
+  "version": "0.1.0",
+  "summary": "The /.well-known/openakp.json endpoint an origin serves so agents can discover its OpenAKP objects.",
+  "publisher": { "domain": "openakp.org", "name": "OpenAKP Foundation" },
+  "license": "CC-BY-4.0",
+  "created": "2026-05-29T00:00:00Z",
+  "updated": "2026-05-29T00:00:00Z",
+  "tags": ["openakp", "discovery", "well-known"],
+  "provider": { "name": "OpenAKP", "kind": "platform", "url": "https://openakp.org" },
+  "interface": "rest",
+  "operations": [
+    { "name": "getManifest", "summary": "Fetch the origin's discovery manifest.", "method": "GET", "path": "/.well-known/openakp.json", "returns": "An OpenAKP discovery manifest document." }
+  ],
+  "scores": { "confidence": 0.95, "freshness": 1.0, "verification": 0.8, "community": 0.5, "reputation": 0.9 },
+  "provenance": { "method": "authored" }
+}

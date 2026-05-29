@@ -1,0 +1,44 @@
+{
+  "akp": "0.1",
+  "publisher": {
+    "domain": "openakp.org",
+    "name": "OpenAKP Foundation",
+    "url": "https://openakp.org",
+    "akid": "akp:org.openakp:organization:foundation@0.1.0"
+  },
+  "namespace": "org.openakp",
+  "updated": "2026-05-29T00:00:00Z",
+  "description": "The reference origin for the Open Agent Knowledge Protocol.",
+  "counts": {
+    "knowledge": 1,
+    "skill": 2,
+    "workflow": 1,
+    "capability": 3,
+    "relationship": 5
+  },
+  "catalog": "https://openakp.org/akp/catalog.json",
+  "feeds": {
+    "knowledge": "https://openakp.org/akp/knowledge",
+    "workflow": "https://openakp.org/akp/workflows",
+    "capability": "https://openakp.org/akp/capabilities"
+  },
+  "endpoints": {
+    "object": "https://openakp.org/akp/objects/{akid}",
+    "search": "https://openakp.org/akp/search",
+    "graph": "https://openakp.org/akp/graph"
+  },
+  "registries": ["https://registry.openakp.org"],
+  "verification": {
+    "endpoint": "https://openakp.org/akp/verification",
+    "network": "https://verify.openakp.org"
+  },
+  "signing": {
+    "algorithm": "ed25519",
+    "keyUri": "https://openakp.org/.well-known/openakp-keys.json"
+  },
+  "policy": {
+    "license": "CC-BY-4.0",
+    "attribution": true,
+    "contact": "standards@openakp.org"
+  }
+}

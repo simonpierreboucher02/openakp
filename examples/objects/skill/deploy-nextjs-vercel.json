@@ -1,0 +1,78 @@
+{
+  "akp": "0.1",
+  "id": "akp:com.vercel:skill:deploy-nextjs@1.0.0",
+  "type": "skill",
+  "name": "Deploy a Next.js App to Vercel",
+  "slug": "deploy-nextjs",
+  "version": "1.0.0",
+  "summary": "Deploy a Next.js project to Vercel from the CLI and verify the production URL responds.",
+  "publisher": { "domain": "vercel.com", "name": "Vercel" },
+  "license": "MIT",
+  "created": "2026-04-10T00:00:00Z",
+  "updated": "2026-05-29T00:00:00Z",
+  "tags": ["nextjs", "vercel", "deployment", "frontend"],
+  "goal": "Deploy a Next.js application to Vercel production and confirm the deployment URL serves HTTP 200.",
+  "requirements": [
+    "A Next.js project that builds locally",
+    "A Vercel account and an authenticated Vercel CLI session"
+  ],
+  "dependencies": [
+    { "title": "Next.js", "akid": "akp:com.vercel:capability:nextjs@15.0.0" }
+  ],
+  "environment": {
+    "os": ["macos", "linux", "windows"],
+    "tools": ["node", "vercel"],
+    "network": true,
+    "privileges": "user"
+  },
+  "inputs": [
+    { "name": "projectDir", "type": "path", "description": "Path to the Next.js project root", "required": true }
+  ],
+  "steps": [
+    {
+      "id": "install",
+      "title": "Install dependencies",
+      "action": "Install project dependencies.",
+      "run": "npm ci",
+      "expect": "node_modules is populated with no errors."
+    },
+    {
+      "id": "build",
+      "title": "Verify a local production build",
+      "action": "Build the project to catch errors before deploying.",
+      "run": "npm run build",
+      "expect": "Build completes with exit code 0.",
+      "onFailure": "Fix the reported build/type errors before deploying."
+    },
+    {
+      "id": "deploy",
+      "title": "Deploy to production",
+      "action": "Deploy the project to Vercel production.",
+      "run": "vercel deploy --prod --yes",
+      "expect": "A production URL is printed."
+    }
+  ],
+  "validation": [
+    {
+      "check": "Production URL returns 200",
+      "run": "curl -fsS -o /dev/null -w '%{http_code}' \"$DEPLOY_URL\"",
+      "expect": "200"
+    }
+  ],
+  "outputs": [
+    { "name": "deploymentUrl", "type": "url", "description": "The production deployment URL." }
+  ],
+  "failureModes": [
+    { "symptom": "Error: No existing credentials found", "cause": "Vercel CLI not authenticated.", "recovery": "Run `vercel login` and retry." },
+    { "symptom": "Build fails with type errors", "cause": "TypeScript errors in the project.", "recovery": "Resolve type errors locally; the build must pass first." }
+  ],
+  "estimatedRuntime": "PT3M",
+  "riskLevel": "low",
+  "reversible": true,
+  "scores": { "confidence": 0.9, "freshness": 0.93, "verification": 0.94, "executionSuccess": 0.93, "community": 0.75, "reputation": 0.9 },
+  "relationships": [
+    { "type": "uses", "to": "akp:com.vercel:capability:nextjs@15.0.0", "weight": 0.9 },
+    { "type": "depends_on", "to": "akp:org.nodejs:capability:node@22.0.0", "weight": 0.8 }
+  ],
+  "provenance": { "method": "authored" }
+}

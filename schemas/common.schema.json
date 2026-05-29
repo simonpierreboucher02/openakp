@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.openakp.org/v0.1/common.schema.json",
+  "title": "OpenAKP Common Definitions",
+  "description": "Shared definitions referenced by all OpenAKP object schemas (v0.1).",
+  "$defs": {
+    "specVersion": {
+      "type": "string",
+      "description": "The OpenAKP specification version this object conforms to.",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "examples": ["0.1"]
+    },
+    "akid": {
+      "type": "string",
+      "description": "OpenAKP Identifier. Grammar: akp:<namespace>:<type>:<name>[@<version>][#<digest>]. The namespace is reverse-DNS and provable by domain ownership.",
+      "pattern": "^akp:[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+:(knowledge|skill|workflow|capability|organization|agent|dataset|model|relationship):[a-z0-9]([a-z0-9-]*[a-z0-9])?(@[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?)?(#sha256-[0-9a-f]{64})?$",
+      "examples": [
+        "akp:com.docker:skill:run-container@1.0.0",
+        "akp:com.anthropic:capability:messages-api@1.2.0",
+        "akp:org.openakp:knowledge:protocol-overview@0.1.0"
+      ]
+    },
+    "namespace": {
+      "type": "string",
+      "description": "Reverse-DNS namespace, provable by the owner of the corresponding domain.",
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$",
+      "examples": ["org.openakp", "com.docker", "com.anthropic"]
+    },
+    "slug": {
+      "type": "string",
+      "description": "Lowercase, hyphen-separated identifier component.",
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "semver": {
+      "type": "string",
+      "description": "Semantic version (semver.org).",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$",
+      "examples": ["1.0.0", "0.1.0", "2.3.1-beta.1"]
+    },
+    "digest": {
+      "type": "string",
+      "description": "Content digest of the canonicalized object, sha-256.",
+      "pattern": "^sha256-[0-9a-f]{64}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 / RFC 3339 timestamp."
+    },
+    "spdxLicense": {
+      "type": "string",
+      "description": "SPDX license identifier, or a URL to a custom license.",
+      "examples": ["Apache-2.0", "MIT", "CC-BY-4.0", "proprietary"]
+    },
+    "score": {
+      "type": "number",
+      "description": "A normalized score in the closed interval [0, 1].",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "scores": {
+      "type": "object",
+      "description": "Dynamic quality signals. Agents SHOULD prefer higher-scoring objects. All values are in [0,1]. See spec/05-scoring.md.",
+      "additionalProperties": false,
+      "properties": {
+        "confidence": { "$ref": "#/$defs/score", "description": "How much the object can be trusted to be correct and complete." },
+        "freshness": { "$ref": "#/$defs/score", "description": "How current the object is relative to its decay half-life." },
+        "verification": { "$ref": "#/$defs/score", "description": "Derived from the verification network: success rate weighted by recency and volume." },
+        "community": { "$ref": "#/$defs/score", "description": "Human community signal (ratings, adoption)." },
+        "reputation": { "$ref": "#/$defs/score", "description": "Publisher/author reputation." },
+        "executionSuccess": { "$ref": "#/$defs/score", "description": "Observed success rate of executions/replays (skills & workflows)." }
+      }
+    },
+    "publisher": {
+      "type": "object",
+      "description": "The entity publishing the object. The domain MUST control the reverse-DNS namespace in the object's AKID.",
+      "additionalProperties": false,
+      "required": ["domain"],
+      "properties": {
+        "domain": { "type": "string", "format": "hostname", "examples": ["openakp.org", "docker.com"] },
+        "name": { "type": "string" },
+        "akid": { "$ref": "#/$defs/akid", "description": "AKID of the publisher's organization object, if one exists." },
+        "url": { "type": "string", "format": "uri" }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "description": "A human or machine author/contributor.",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "kind": { "type": "string", "enum": ["human", "agent", "organization"], "default": "human" },
+        "url": { "type": "string", "format": "uri" },
+        "akid": { "$ref": "#/$defs/akid" }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "description": "Semantic tags for discovery.",
+      "items": { "$ref": "#/$defs/slug" },
+      "uniqueItems": true,
+      "maxItems": 64
+    },
+    "reference": {
+      "type": "object",
+      "description": "An external or internal reference.",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "akid": { "$ref": "#/$defs/akid" }
+      }
+    },
+    "embedding": {
+      "type": "object",
+      "description": "A vector embedding of the object, keyed by the model that produced it.",
+      "additionalProperties": false,
+      "required": ["model", "dimensions"],
+      "properties": {
+        "model": { "type": "string", "examples": ["text-embedding-3-large", "voyage-3"] },
+        "dimensions": { "type": "integer", "minimum": 1 },
+        "vector": {
+          "type": "array",
+          "description": "Optional inline vector. Large vectors SHOULD be referenced via uri instead.",
+          "items": { "type": "number" }
+        },
+        "uri": { "type": "string", "format": "uri", "description": "Location of the externally stored vector." }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "description": "How the object was produced. Critical for trust and re-generation.",
+      "additionalProperties": false,
+      "properties": {
+        "method": { "type": "string", "enum": ["authored", "generated", "imported", "derived"], "default": "authored" },
+        "generator": { "type": "string", "description": "Tool/model that produced the object.", "examples": ["openakp/from-github@0.1.0"] },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference" }
+        },
+        "generatedAt": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "relationshipType": {
+      "type": "string",
+      "description": "The type of a directed edge between two objects.",
+      "enum": [
+        "uses",
+        "depends_on",
+        "requires",
+        "replaces",
+        "competes_with",
+        "improves",
+        "extends",
+        "references",
+        "built_with",
+        "inspired_by",
+        "validated_by",
+        "generated_by",
+        "maintained_by"
+      ]
+    },
+    "relationship": {
+      "type": "object",
+      "description": "A directed, typed edge. May be inlined on an object (where `from` defaults to that object) or stored standalone.",
+      "additionalProperties": false,
+      "required": ["type", "to"],
+      "properties": {
+        "type": { "$ref": "#/$defs/relationshipType" },
+        "from": { "$ref": "#/$defs/akid" },
+        "to": { "$ref": "#/$defs/akid" },
+        "weight": { "$ref": "#/$defs/score", "description": "Strength/importance of the edge, [0,1]." },
+        "evidence": { "$ref": "#/$defs/reference" }
+      }
+    },
+    "money": {
+      "type": "object",
+      "description": "An estimated monetary amount.",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "default": "USD" }
+      }
+    },
+    "duration": {
+      "type": "string",
+      "description": "ISO 8601 duration.",
+      "pattern": "^P(?:\\d+W|(?:\\d+Y)?(?:\\d+M)?(?:\\d+D)?(?:T(?:\\d+H)?(?:\\d+M)?(?:\\d+(?:\\.\\d+)?S)?)?)$",
+      "examples": ["PT30S", "PT5M", "PT2H", "P1D"]
+    },
+    "riskLevel": {
+      "type": "string",
+      "enum": ["none", "low", "medium", "high", "critical"]
+    },
+    "envelope": {
+      "type": "object",
+      "description": "Fields common to every OpenAKP object.",
+      "required": ["akp", "id", "type", "name", "version", "publisher"],
+      "properties": {
+        "akp": { "$ref": "#/$defs/specVersion" },
+        "id": { "$ref": "#/$defs/akid" },
+        "type": { "type": "string", "enum": ["knowledge", "skill", "workflow", "capability"] },
+        "name": { "type": "string", "description": "Human-readable title.", "minLength": 1 },
+        "slug": { "$ref": "#/$defs/slug" },
+        "version": { "$ref": "#/$defs/semver" },
+        "summary": { "type": "string", "description": "One-line summary.", "maxLength": 280 },
+        "description": { "type": "string", "description": "Full description, Markdown." },
+        "publisher": { "$ref": "#/$defs/publisher" },
+        "authors": { "type": "array", "items": { "$ref": "#/$defs/actor" } },
+        "license": { "$ref": "#/$defs/spdxLicense" },
+        "lang": { "type": "string", "description": "BCP-47 natural language tag.", "default": "en" },
+        "created": { "$ref": "#/$defs/timestamp" },
+        "updated": { "$ref": "#/$defs/timestamp" },
+        "tags": { "$ref": "#/$defs/tags" },
+        "scores": { "$ref": "#/$defs/scores" },
+        "relationships": { "type": "array", "items": { "$ref": "#/$defs/relationship" } },
+        "embeddings": { "type": "array", "items": { "$ref": "#/$defs/embedding" } },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "extensions": {
+          "type": "object",
+          "description": "Namespaced custom fields. Keys SHOULD be reverse-DNS prefixed.",
+          "additionalProperties": true
+        }
+      }
+    }
+  }
+}

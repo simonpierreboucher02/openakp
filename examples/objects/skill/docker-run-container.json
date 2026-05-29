@@ -1,0 +1,78 @@
+{
+  "akp": "0.1",
+  "id": "akp:com.docker:skill:run-container@1.0.0",
+  "type": "skill",
+  "name": "Run a Container with Docker",
+  "slug": "run-container",
+  "version": "1.0.0",
+  "summary": "Pull an image and run it as a container, mapping a port and verifying it serves traffic.",
+  "publisher": { "domain": "docker.com", "name": "Docker, Inc." },
+  "license": "Apache-2.0",
+  "created": "2026-05-01T00:00:00Z",
+  "updated": "2026-05-29T00:00:00Z",
+  "tags": ["docker", "containers", "devops", "infrastructure"],
+  "goal": "Run a published container image locally and confirm it is serving on a mapped port.",
+  "requirements": [
+    "Docker Engine is installed and the daemon is running",
+    "The target image name and tag are known"
+  ],
+  "dependencies": [
+    { "title": "Docker CLI", "akid": "akp:com.docker:capability:docker-cli@1.0.0" }
+  ],
+  "environment": {
+    "os": ["macos", "linux", "windows"],
+    "tools": ["docker"],
+    "network": true,
+    "privileges": "user"
+  },
+  "inputs": [
+    { "name": "image", "type": "string", "description": "Image reference, e.g. nginx:1.27", "required": true },
+    { "name": "hostPort", "type": "number", "description": "Host port to map", "default": 8080 },
+    { "name": "containerPort", "type": "number", "description": "Container port to expose", "default": 80 }
+  ],
+  "steps": [
+    {
+      "id": "pull",
+      "title": "Pull the image",
+      "action": "Download the image from its registry.",
+      "run": "docker pull \"$image\"",
+      "expect": "The image is present locally (docker images lists it).",
+      "onFailure": "Check network connectivity and that the image reference is correct."
+    },
+    {
+      "id": "run",
+      "title": "Start the container",
+      "action": "Run the image in the background with the port mapping.",
+      "run": "docker run -d --name akp-demo -p \"$hostPort:$containerPort\" \"$image\"",
+      "expect": "A container id is printed and the container is running.",
+      "onFailure": "If the name is in use, run `docker rm -f akp-demo` and retry."
+    }
+  ],
+  "validation": [
+    {
+      "check": "Container is running",
+      "run": "docker ps --filter name=akp-demo --filter status=running --format '{{.Names}}'",
+      "expect": "Output contains 'akp-demo'."
+    },
+    {
+      "check": "Service responds on the mapped port",
+      "run": "curl -fsS \"http://localhost:$hostPort\" >/dev/null",
+      "expect": "Exit code 0."
+    }
+  ],
+  "outputs": [
+    { "name": "containerName", "type": "string", "description": "Name of the running container (akp-demo)." }
+  ],
+  "failureModes": [
+    { "symptom": "port is already allocated", "cause": "Host port in use by another process.", "recovery": "Choose a different hostPort or stop the conflicting process." },
+    { "symptom": "Cannot connect to the Docker daemon", "cause": "Docker daemon not running.", "recovery": "Start Docker Desktop / `systemctl start docker`." }
+  ],
+  "estimatedRuntime": "PT1M",
+  "riskLevel": "low",
+  "reversible": true,
+  "scores": { "confidence": 0.92, "freshness": 0.95, "verification": 0.97, "executionSuccess": 0.96, "community": 0.7, "reputation": 0.95 },
+  "relationships": [
+    { "type": "uses", "to": "akp:com.docker:capability:docker-cli@1.0.0", "weight": 1.0 }
+  ],
+  "provenance": { "method": "authored" }
+}

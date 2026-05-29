@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.openakp.org/v0.1/knowledge.schema.json",
+  "title": "OpenAKP Knowledge Object",
+  "description": "Structured information optimized for agent consumption: documentation, guides, references, specifications, best practices.",
+  "type": "object",
+  "allOf": [{ "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/envelope" }],
+  "unevaluatedProperties": false,
+  "required": ["content"],
+  "properties": {
+    "type": { "const": "knowledge" },
+    "kind": {
+      "type": "string",
+      "description": "The flavor of knowledge.",
+      "enum": ["documentation", "guide", "tutorial", "reference", "specification", "standard", "best-practice", "pattern", "playbook", "book", "paper", "faq", "concept"]
+    },
+    "content": {
+      "type": "object",
+      "description": "The knowledge payload. Either inline `body` or an external `uri` MUST be present.",
+      "additionalProperties": false,
+      "properties": {
+        "format": { "type": "string", "enum": ["markdown", "html", "text", "asciidoc", "rst", "ipynb"], "default": "markdown" },
+        "body": { "type": "string", "description": "Inline content." },
+        "uri": { "type": "string", "format": "uri", "description": "External content location." },
+        "wordCount": { "type": "integer", "minimum": 0 }
+      },
+      "anyOf": [{ "required": ["body"] }, { "required": ["uri"] }]
+    },
+    "topics": {
+      "type": "array",
+      "description": "Subject areas this knowledge covers.",
+      "items": { "type": "string" }
+    },
+    "audience": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["beginner", "intermediate", "advanced", "expert", "agent"] }
+    },
+    "prerequisites": {
+      "type": "array",
+      "description": "Knowledge an agent should have first.",
+      "items": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/reference" }
+    },
+    "references": {
+      "type": "array",
+      "items": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/reference" }
+    },
+    "validUntil": {
+      "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/timestamp",
+      "description": "Point after which this knowledge is presumed stale."
+    }
+  }
+}

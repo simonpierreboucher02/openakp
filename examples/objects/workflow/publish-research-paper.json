@@ -1,0 +1,38 @@
+{
+  "akp": "0.1",
+  "id": "akp:org.openakp:workflow:publish-research-paper@0.1.0",
+  "type": "workflow",
+  "name": "Publish a Research Paper",
+  "slug": "publish-research-paper",
+  "version": "0.1.0",
+  "summary": "End-to-end scientific workflow from literature review through peer review and submission.",
+  "publisher": { "domain": "openakp.org", "name": "OpenAKP Foundation" },
+  "license": "CC-BY-4.0",
+  "created": "2026-05-29T00:00:00Z",
+  "updated": "2026-05-29T00:00:00Z",
+  "tags": ["research", "science", "writing", "workflow"],
+  "goal": "Produce a submission-ready research paper backed by reproducible analysis.",
+  "inputs": [
+    { "name": "researchQuestion", "type": "string", "description": "The question the paper answers", "required": true },
+    { "name": "domain", "type": "string", "description": "Field of study", "required": false }
+  ],
+  "stages": [
+    { "id": "lit-review", "name": "Literature Review", "description": "Survey prior work and identify the gap.", "produces": ["bibliography", "gap-statement"] },
+    { "id": "data-discovery", "name": "Data Discovery", "description": "Locate suitable datasets.", "dependsOn": ["lit-review"], "produces": ["dataset-candidates"] },
+    { "id": "dataset", "name": "Dataset Construction", "description": "Assemble and document the dataset.", "dependsOn": ["data-discovery"], "consumes": ["dataset-candidates"], "produces": ["dataset"] },
+    { "id": "clean", "name": "Cleaning", "description": "Clean and validate the data.", "dependsOn": ["dataset"], "produces": ["clean-dataset"] },
+    { "id": "features", "name": "Feature Engineering", "description": "Derive analysis variables.", "dependsOn": ["clean"], "produces": ["feature-matrix"] },
+    { "id": "model", "name": "Modeling", "description": "Fit and select models.", "dependsOn": ["features"], "produces": ["fitted-model", "results"] },
+    { "id": "validate", "name": "Validation", "description": "Assess robustness and significance.", "dependsOn": ["model"], "consumes": ["results"], "produces": ["validation-report"] },
+    { "id": "viz", "name": "Visualization", "description": "Produce figures and tables.", "dependsOn": ["validate"], "produces": ["figures"] },
+    { "id": "write", "name": "Writing", "description": "Draft the manuscript.", "dependsOn": ["viz"], "consumes": ["figures", "validation-report"], "produces": ["manuscript"] },
+    { "id": "peer-review", "name": "Peer Review", "description": "Solicit and incorporate review.", "dependsOn": ["write"], "produces": ["revised-manuscript"] }
+  ],
+  "outputs": [
+    { "name": "manuscript", "type": "document", "description": "Submission-ready paper." }
+  ],
+  "estimatedRuntime": "P30D",
+  "riskLevel": "low",
+  "scores": { "confidence": 0.8, "freshness": 1.0, "verification": 0.6, "community": 0.4, "reputation": 0.85 },
+  "provenance": { "method": "authored" }
+}

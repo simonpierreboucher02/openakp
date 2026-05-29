@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.openakp.org/v0.1/capability.schema.json",
+  "title": "OpenAKP Capability Object",
+  "description": "What a service, API, tool, library, or organization can do — machine-discoverable.",
+  "type": "object",
+  "allOf": [{ "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/envelope" }],
+  "unevaluatedProperties": false,
+  "required": ["interface", "provider"],
+  "properties": {
+    "type": { "const": "capability" },
+    "provider": {
+      "type": "object",
+      "description": "The thing that provides this capability.",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "kind": { "type": "string", "enum": ["api", "cli", "library", "service", "tool", "agent", "platform"], "default": "service" },
+        "url": { "type": "string", "format": "uri" },
+        "repository": { "type": "string", "format": "uri" }
+      }
+    },
+    "interface": {
+      "type": "string",
+      "description": "How the capability is invoked.",
+      "enum": ["rest", "graphql", "grpc", "mcp", "cli", "library", "sdk", "webhook", "other"]
+    },
+    "baseUrl": { "type": "string", "format": "uri" },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "enum": ["none", "api-key", "oauth2", "bearer", "basic", "mtls"], "default": "none" },
+        "description": { "type": "string" },
+        "scopes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "description": "Discrete actions the capability exposes.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "summary": { "type": "string" },
+          "method": { "type": "string", "description": "HTTP method / RPC verb / CLI subcommand." },
+          "path": { "type": "string", "description": "Endpoint path or command invocation." },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name"],
+              "properties": {
+                "name": { "type": "string" },
+                "in": { "type": "string", "enum": ["query", "path", "header", "body", "arg", "flag"] },
+                "type": { "type": "string" },
+                "required": { "type": "boolean", "default": false },
+                "description": { "type": "string" }
+              }
+            }
+          },
+          "returns": { "type": "string" },
+          "deprecated": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "openapi": { "type": "string", "format": "uri", "description": "Link to the source OpenAPI document, if any." },
+    "installation": {
+      "type": "object",
+      "description": "How to install/obtain the capability provider (for cli/library/tool).",
+      "additionalProperties": false,
+      "properties": {
+        "manager": { "type": "string", "examples": ["npm", "pip", "cargo", "brew", "docker", "go"] },
+        "package": { "type": "string" },
+        "command": { "type": "string" }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Adoption / health signals about the provider.",
+      "additionalProperties": true,
+      "properties": {
+        "stars": { "type": "integer", "minimum": 0 },
+        "downloads": { "type": "integer", "minimum": 0 },
+        "openIssues": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "pricing": { "type": "string", "description": "Free-form pricing summary or URL." },
+    "rateLimits": { "type": "string" }
+  }
+}

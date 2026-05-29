@@ -1,0 +1,32 @@
+{
+  "name": "openakp",
+  "version": "0.1.0",
+  "description": "OpenAKP — the Open Agent Knowledge Protocol. Specification, schemas, and reference tooling.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://openakp.org",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "openakp": "bin/openakp.mjs"
+  },
+  "scripts": {
+    "validate": "node tools/validate.mjs",
+    "build": "node tools/build-catalog.mjs",
+    "generate": "node tools/generate/index.mjs",
+    "test": "node tools/validate.mjs && node tools/build-catalog.mjs --check",
+    "registry": "node registry/server.mjs",
+    "registry:content": "node registry/server.mjs --root content",
+    "pipeline": "node tools/pipeline/run.mjs",
+    "web": "node web/serve.mjs",
+    "test:sdk:ts": "node sdk/typescript/test/sdk.test.ts",
+    "test:sdk:py": "python3 sdk/python/tests/test_sdk.py",
+    "test:registry": "node registry/test/registry.test.mjs",
+    "test:all": "npm test && npm run test:sdk:ts && npm run test:sdk:py && npm run test:registry"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}

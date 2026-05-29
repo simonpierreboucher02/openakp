@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.openakp.org/v0.1/manifest.schema.json",
+  "title": "OpenAKP Discovery Manifest",
+  "description": "The /.well-known/openakp.json document. The entry point an agent fetches to discover an origin's OpenAKP resources. Equivalent in role to robots.txt + sitemap.xml + openapi.json, but for agent knowledge.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["akp", "publisher", "updated"],
+  "properties": {
+    "akp": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/specVersion" },
+    "publisher": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/publisher" },
+    "namespace": {
+      "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/namespace",
+      "description": "The reverse-DNS namespace this origin owns. MUST correspond to the serving domain."
+    },
+    "updated": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/timestamp" },
+    "description": { "type": "string", "maxLength": 280 },
+    "counts": {
+      "type": "object",
+      "description": "Summary counts of objects this origin publishes.",
+      "additionalProperties": false,
+      "properties": {
+        "knowledge": { "type": "integer", "minimum": 0 },
+        "skill": { "type": "integer", "minimum": 0 },
+        "workflow": { "type": "integer", "minimum": 0 },
+        "capability": { "type": "integer", "minimum": 0 },
+        "relationship": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "catalog": {
+      "type": "string",
+      "format": "uri-reference",
+      "description": "URL of the full, paginated catalog/index of objects published by this origin."
+    },
+    "feeds": {
+      "type": "object",
+      "description": "Per-type listing endpoints. Each value is a URL returning a paginated list of object summaries.",
+      "additionalProperties": false,
+      "properties": {
+        "knowledge": { "type": "string", "format": "uri-reference" },
+        "skill": { "type": "string", "format": "uri-reference" },
+        "workflow": { "type": "string", "format": "uri-reference" },
+        "capability": { "type": "string", "format": "uri-reference" }
+      }
+    },
+    "endpoints": {
+      "type": "object",
+      "description": "Optional live endpoints exposed by the origin.",
+      "additionalProperties": false,
+      "properties": {
+        "object": {
+          "type": "string",
+          "description": "URL template to resolve a single object by AKID. MUST contain the literal {akid}.",
+          "examples": ["https://akp.example.com/objects/{akid}"]
+        },
+        "search": { "type": "string", "format": "uri-reference", "description": "Agent-native search endpoint." },
+        "graph": { "type": "string", "format": "uri-reference", "description": "Knowledge-graph traversal endpoint." }
+      },
+      "required": []
+    },
+    "registries": {
+      "type": "array",
+      "description": "Registries this origin mirrors/publishes to.",
+      "items": { "type": "string", "format": "uri" }
+    },
+    "verification": {
+      "type": "object",
+      "description": "Where verification results for this origin's objects can be found.",
+      "additionalProperties": false,
+      "properties": {
+        "endpoint": { "type": "string", "format": "uri-reference" },
+        "network": { "type": "string", "format": "uri" }
+      }
+    },
+    "signing": {
+      "type": "object",
+      "description": "How this origin signs its objects, enabling integrity and namespace-ownership proof.",
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": { "type": "string", "enum": ["ed25519", "rsa-sha256"], "default": "ed25519" },
+        "publicKey": { "type": "string", "description": "Base64-encoded public key, or a key id." },
+        "keyUri": { "type": "string", "format": "uri", "description": "Location of the public key / JWKS." }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "description": "Usage guidance for consuming agents (analogous to robots.txt directives).",
+      "additionalProperties": false,
+      "properties": {
+        "license": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/spdxLicense" },
+        "attribution": { "type": "boolean", "default": false },
+        "rateLimit": { "type": "string" },
+        "contact": { "type": "string" }
+      }
+    }
+  }
+}

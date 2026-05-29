@@ -1,0 +1,38 @@
+{
+  "akp": "0.1",
+  "id": "akp:org.openakp:knowledge:protocol-overview@0.1.0",
+  "type": "knowledge",
+  "kind": "specification",
+  "name": "OpenAKP Protocol Overview",
+  "slug": "protocol-overview",
+  "version": "0.1.0",
+  "summary": "What OpenAKP is, the object model, and how agents discover knowledge via /.well-known/openakp.json.",
+  "publisher": { "domain": "openakp.org", "name": "OpenAKP Foundation", "url": "https://openakp.org" },
+  "authors": [{ "name": "OpenAKP Working Group", "kind": "organization", "url": "https://openakp.org" }],
+  "license": "CC-BY-4.0",
+  "lang": "en",
+  "created": "2026-05-29T00:00:00Z",
+  "updated": "2026-05-29T00:00:00Z",
+  "tags": ["openakp", "protocol", "agentic-web", "knowledge-layer", "standard"],
+  "content": {
+    "format": "markdown",
+    "body": "# OpenAKP Protocol Overview\n\nOpenAKP is a machine-native knowledge layer for the agentic web. Origins expose a discovery manifest at `/.well-known/openakp.json` that points agents to four kinds of objects — **knowledge**, **skill**, **workflow**, and **capability** — each carrying a common envelope, a globally unique AKID, dynamic quality scores, and typed relationships to other objects. Agents consume these objects directly instead of scraping HTML.",
+    "wordCount": 71
+  },
+  "topics": ["agent knowledge protocol", "discovery", "object model"],
+  "audience": ["intermediate", "agent"],
+  "references": [
+    { "title": "OpenAKP Specification v0.1", "url": "https://openakp.org/spec" }
+  ],
+  "scores": {
+    "confidence": 0.95,
+    "freshness": 1.0,
+    "verification": 0.8,
+    "community": 0.5,
+    "reputation": 0.9
+  },
+  "relationships": [
+    { "type": "references", "to": "akp:org.openakp:capability:discovery-manifest@0.1.0", "weight": 0.9 }
+  ],
+  "provenance": { "method": "authored" }
+}

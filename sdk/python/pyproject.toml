@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openakp"
+version = "0.1.0"
+description = "Official OpenAKP Python SDK — discovery, resolution, AKIDs, digests, and registry search for the Open Agent Knowledge Protocol."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+keywords = ["openakp", "agent", "knowledge", "protocol", "sdk"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://openakp.org"
+
+[tool.hatch.build.targets.wheel]
+packages = ["openakp"]

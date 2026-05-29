@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenAKP — The Knowledge Layer for the Agentic Internet</title>
+  <meta name="description" content="OpenAKP is an open protocol that lets websites, organizations, APIs, and developers publish structured, verifiable knowledge for AI agents — so agents discover and execute instead of scraping." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- NAV -->
+  <header class="nav">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>OpenAKP</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#what">Protocol</a>
+      <a href="#explore">Registry</a>
+      <a href="#verify">Verification</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#foundation">Foundation</a>
+    </nav>
+    <div class="nav-cta">
+      <span id="liveBadge" class="live-badge" title="Reference registry status">
+        <span class="dot"></span><span id="liveText">registry offline</span>
+      </span>
+      <a class="btn btn-ghost" href="#explore">Explore</a>
+    </div>
+  </header>
+
+  <div id="landing">
+  <!-- HERO -->
+  <section id="top" class="hero">
+    <canvas id="graph" class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <div class="eyebrow">OPEN AGENT KNOWLEDGE PROTOCOL · v0.1</div>
+      <h1>The Knowledge Layer<br />for the <span class="grad">Agentic Internet</span></h1>
+      <p class="lede">
+        OpenAKP is an open protocol that lets websites, organizations, APIs, and
+        developers publish structured, verifiable knowledge for AI agents.
+        Instead of scraping pages, agents <strong>discover</strong>,
+        <strong>understand</strong>, <strong>verify</strong>, and
+        <strong>execute</strong>.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#explore">Explore the registry</a>
+        <a class="btn btn-ghost" href="#what">Read the protocol</a>
+      </div>
+      <div class="hero-code">
+        <div class="code-head"><span></span><span></span><span></span> GET /.well-known/openakp.json</div>
+<pre><code><span class="c-key">"akp"</span>: <span class="c-str">"0.1"</span>,
+<span class="c-key">"publisher"</span>: { <span class="c-key">"domain"</span>: <span class="c-str">"openakp.org"</span> },
+<span class="c-key">"namespace"</span>: <span class="c-str">"org.openakp"</span>,
+<span class="c-key">"endpoints"</span>: { <span class="c-key">"object"</span>: <span class="c-str">"/akp/objects/{akid}"</span> },
+<span class="c-key">"counts"</span>: { <span class="c-key">"knowledge"</span>: <span class="c-num">1</span>, <span class="c-key">"skill"</span>: <span class="c-num">2</span>, <span class="c-key">"capability"</span>: <span class="c-num">3</span> }</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats" aria-label="Registry statistics">
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-num" id="stKnowledge">—</div><div class="stat-label">Knowledge</div></div>
+      <div class="stat"><div class="stat-num" id="stSkill">—</div><div class="stat-label">Skills</div></div>
+      <div class="stat"><div class="stat-num" id="stWorkflow">—</div><div class="stat-label">Workflows</div></div>
+      <div class="stat"><div class="stat-num" id="stCapability">—</div><div class="stat-label">Capabilities</div></div>
+      <div class="stat"><div class="stat-num" id="stRelationship">—</div><div class="stat-label">Relationships</div></div>
+      <div class="stat"><div class="stat-num" id="stVerify">—</div><div class="stat-label">Verification runs</div></div>
+    </div>
+    <p class="stats-note" id="statsNote">Real counts from the reference registry. These are early figures — OpenAKP grows as origins publish; see the <a href="#roadmap">roadmap</a>.</p>
+  </section>
+
+  <!-- WHAT -->
+  <section id="what" class="section">
+    <div class="section-head">
+      <h2>Four object types. One graph.</h2>
+      <p>Everything in OpenAKP shares a common envelope, a globally unique identifier, dynamic quality scores, and typed relationships.</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="card-ic">◆</div>
+        <h3>Knowledge</h3>
+        <p>Structured information optimized for agents — docs, guides, references, specifications, papers.</p>
+      </article>
+      <article class="card">
+        <div class="card-ic">▶</div>
+        <h3>Skill</h3>
+        <p><em>Executable</em> knowledge: how to perform one task, with steps, validation, and failure modes.</p>
+      </article>
+      <article class="card">
+        <div class="card-ic">⛓</div>
+        <h3>Workflow</h3>
+        <p>A multi-stage process composed of skills, runnable end-to-end as a DAG.</p>
+      </article>
+      <article class="card">
+        <div class="card-ic">⚡</div>
+        <h3>Capability</h3>
+        <p>What a service, API, tool, or org can do — machine-discoverable and linkable.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="section section-alt">
+    <div class="section-head">
+      <h2>The agent discovery problem</h2>
+      <p>The web was built for humans. Today every agent re-derives structure from noise. OpenAKP makes it native.</p>
+    </div>
+    <div class="compare">
+      <div class="compare-col compare-old">
+        <div class="compare-tag">Today's web</div>
+        <ol><li>Crawl</li><li>Parse HTML</li><li>Strip noise</li><li>Infer structure</li><li>Guess freshness</li><li>Hope it works</li></ol>
+      </div>
+      <div class="compare-arrow">→</div>
+      <div class="compare-col compare-new">
+        <div class="compare-tag">OpenAKP</div>
+        <ol><li>Discover</li><li>Understand</li><li>Verify</li><li>Execute</li></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPLORE / SEARCH -->
+  <section id="explore" class="section">
+    <div class="section-head">
+      <h2>Explore the registry</h2>
+      <p>Agent-native search returns structured objects and quality scores — not web pages. This box queries the live reference registry when it's running.</p>
+    </div>
+    <div class="search">
+      <div class="search-bar">
+        <input id="q" type="search" placeholder="Search skills, capabilities, workflows…  (e.g. docker, deploy, anthropic)" autocomplete="off" />
+        <div class="search-types" id="typeFilter">
+          <button data-type="" class="active">All types</button>
+          <button data-type="skill">Skills</button>
+          <button data-type="capability">Capabilities</button>
+          <button data-type="workflow">Workflows</button>
+          <button data-type="knowledge">Knowledge</button>
+        </div>
+        <div class="search-types eco" id="ecoFilter">
+          <button data-eco="" class="active">All sources</button>
+          <button data-eco="npm">npm</button>
+          <button data-eco="pypi">PyPI</button>
+          <button data-eco="cargo">crates</button>
+          <button data-eco="go">Go</button>
+          <button data-eco="rubygems">gems</button>
+          <button data-eco="composer">composer</button>
+          <button data-eco="nuget">NuGet</button>
+          <button data-eco="maven">maven</button>
+          <button data-eco="homebrew">brew</button>
+          <button data-eco="cli">cli skills</button>
+        </div>
+      </div>
+      <div id="results" class="results"></div>
+      <div class="search-hint">Source: <span id="searchSource">embedded snapshot</span> · run <code>npm run registry</code> for live results</div>
+    </div>
+  </section>
+
+  <!-- SKILLS (live) -->
+  <section id="skills" class="section section-alt">
+    <div class="section-head">
+      <h2>Skills, live from the registry</h2>
+      <p>Executable knowledge — each skill is a real, runnable procedure with concrete steps. Ingested from sources like tldr-pages and cheat.sh. <span id="skillsSource" class="dim"></span></p>
+    </div>
+    <div id="skillsList" class="skills-grid"></div>
+  </section>
+
+  <!-- HOW -->
+  <section class="section section-alt">
+    <div class="section-head"><h2>How it works</h2></div>
+    <div class="flow">
+      <div class="flow-node">Website</div><div class="flow-sep">→</div>
+      <div class="flow-node">OpenAKP Manifest</div><div class="flow-sep">→</div>
+      <div class="flow-node">Objects + Graph</div><div class="flow-sep">→</div>
+      <div class="flow-node">Verification</div><div class="flow-sep">→</div>
+      <div class="flow-node flow-node-end">AI Agent</div>
+    </div>
+  </section>
+
+  <!-- VERIFY -->
+  <section id="verify" class="section">
+    <div class="section-head">
+      <h2>Knowledge that's continuously tested</h2>
+      <p>A skill is only as good as the evidence it still works. The verification network re-runs validations and publishes attributable records.</p>
+    </div>
+    <div class="verify-list" id="verifyList"></div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap" class="section section-alt">
+    <div class="section-head"><h2>Adoption roadmap</h2></div>
+    <div class="timeline">
+      <div class="tl done"><span class="tl-dot"></span><h4>Protocol</h4><p>Identifiers, objects, discovery, schemas</p></div>
+      <div class="tl done"><span class="tl-dot"></span><h4>SDKs + CLI</h4><p>TypeScript, Python, <code>openakp</code></p></div>
+      <div class="tl done"><span class="tl-dot"></span><h4>Registry</h4><p>Search, resolve, graph, verify</p></div>
+      <div class="tl"><span class="tl-dot"></span><h4>Verification network</h4><p>Distributed continuous testing</p></div>
+      <div class="tl"><span class="tl-dot"></span><h4>Marketplace</h4><p>Curated knowledge packs</p></div>
+      <div class="tl"><span class="tl-dot"></span><h4>Planetary graph</h4><p>Billions of linked objects</p></div>
+    </div>
+  </section>
+
+  <!-- FOUNDATION -->
+  <section id="foundation" class="section cta-section">
+    <h2>An open standard, not a product.</h2>
+    <p>OpenAKP is designed to evolve under an open foundation with a public RFC process and working groups — built to last like the standards it draws from.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#explore">Publish knowledge</a>
+      <a class="btn btn-ghost" href="#what">Read the spec</a>
+    </div>
+  </section>
+
+  </div><!-- /#landing -->
+
+  <!-- DEDICATED OBJECT PAGE -->
+  <main id="objectView" hidden></main>
+
+  <footer class="footer">
+    <div class="footer-cols">
+      <div>
+        <div class="brand"><span class="brand-mark"></span><span>OpenAKP</span></div>
+        <p class="footer-tag">The knowledge layer for the Agentic Internet.</p>
+      </div>
+      <div><h5>Protocol</h5><a href="#what">Specification</a><a href="#explore">Registry</a><a href="#verify">Verification</a></div>
+      <div><h5>Build</h5><a href="#">SDKs</a><a href="#">CLI</a><a href="#">Schemas</a></div>
+      <div><h5>Community</h5><a href="#foundation">Foundation</a><a href="#">RFCs</a><a href="#">GitHub</a></div>
+    </div>
+    <div class="footer-base">openakp.ai · openakp.org · openakp.com — © 2026 The OpenAKP contributors</div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

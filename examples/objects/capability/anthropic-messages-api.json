@@ -1,0 +1,47 @@
+{
+  "akp": "0.1",
+  "id": "akp:com.anthropic:capability:messages-api@1.2.0",
+  "type": "capability",
+  "name": "Anthropic Messages API",
+  "slug": "messages-api",
+  "version": "1.2.0",
+  "summary": "Generate responses from Claude models via a REST endpoint supporting tool use, streaming, and prompt caching.",
+  "publisher": { "domain": "anthropic.com", "name": "Anthropic" },
+  "license": "proprietary",
+  "created": "2026-02-01T00:00:00Z",
+  "updated": "2026-05-29T00:00:00Z",
+  "tags": ["anthropic", "claude", "llm", "api", "messages"],
+  "provider": {
+    "name": "Anthropic API",
+    "kind": "api",
+    "url": "https://docs.anthropic.com",
+    "repository": "https://github.com/anthropics/anthropic-sdk-python"
+  },
+  "interface": "rest",
+  "baseUrl": "https://api.anthropic.com",
+  "auth": { "type": "api-key", "description": "Send your key in the x-api-key header.", "scopes": [] },
+  "operations": [
+    {
+      "name": "createMessage",
+      "summary": "Create a model response from a list of input messages.",
+      "method": "POST",
+      "path": "/v1/messages",
+      "parameters": [
+        { "name": "model", "in": "body", "type": "string", "required": true, "description": "Model id, e.g. claude-opus-4-8." },
+        { "name": "messages", "in": "body", "type": "array", "required": true, "description": "Conversation turns." },
+        { "name": "max_tokens", "in": "body", "type": "integer", "required": true, "description": "Maximum tokens to generate." },
+        { "name": "tools", "in": "body", "type": "array", "required": false, "description": "Tool definitions for tool use." },
+        { "name": "stream", "in": "body", "type": "boolean", "required": false, "description": "Stream the response via SSE." }
+      ],
+      "returns": "A Message object with content blocks and usage."
+    }
+  ],
+  "metrics": {},
+  "pricing": "Per-token, varies by model. See https://anthropic.com/pricing.",
+  "rateLimits": "Tier-based RPM and TPM limits.",
+  "scores": { "confidence": 0.93, "freshness": 0.96, "verification": 0.9, "community": 0.85, "reputation": 0.95 },
+  "relationships": [
+    { "type": "built_with", "to": "akp:org.python:capability:python@3.13.0", "weight": 0.5 }
+  ],
+  "provenance": { "method": "authored" }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.openakp.org/v0.1/verification.schema.json",
+  "title": "OpenAKP Verification Record",
+  "description": "A single result produced by a verifier running an object's validation (typically a skill or workflow). Verification records are the evidence behind the `verification` score.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["akp", "subject", "verifier", "outcome", "ranAt"],
+  "properties": {
+    "akp": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/specVersion" },
+    "subject": {
+      "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/akid",
+      "description": "AKID of the object that was verified. SHOULD be pinned with @version and ideally #digest."
+    },
+    "verifier": {
+      "type": "object",
+      "description": "Who ran the verification.",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "akid": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/akid" },
+        "kind": { "type": "string", "enum": ["agent", "ci", "human", "network"], "default": "agent" },
+        "domain": { "type": "string", "format": "hostname" }
+      }
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["passed", "failed", "error", "skipped", "partial"]
+    },
+    "ranAt": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/timestamp" },
+    "duration": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/duration" },
+    "environment": {
+      "type": "object",
+      "description": "The environment the verification ran in.",
+      "additionalProperties": true,
+      "properties": {
+        "os": { "type": "string" },
+        "arch": { "type": "string" },
+        "runtime": { "type": "string" }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "description": "Per-validation-step results, mirroring the subject's `validation` array.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check", "passed"],
+        "properties": {
+          "check": { "type": "string" },
+          "passed": { "type": "boolean" },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "sampleSize": { "type": "integer", "minimum": 1, "description": "Number of independent trials this record aggregates.", "default": 1 },
+    "successes": { "type": "integer", "minimum": 0, "description": "Number of trials that passed (for aggregated records)." },
+    "logUri": { "type": "string", "format": "uri", "description": "Location of the full execution log/replay." },
+    "signature": { "type": "string", "description": "Optional verifier signature over this record." }
+  }
+}

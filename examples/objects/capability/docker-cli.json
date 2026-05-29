@@ -1,0 +1,31 @@
+{
+  "akp": "0.1",
+  "id": "akp:com.docker:capability:docker-cli@1.0.0",
+  "type": "capability",
+  "name": "Docker CLI",
+  "slug": "docker-cli",
+  "version": "1.0.0",
+  "summary": "Command-line interface to build, run, and manage containers and images.",
+  "publisher": { "domain": "docker.com", "name": "Docker, Inc." },
+  "license": "Apache-2.0",
+  "created": "2026-01-01T00:00:00Z",
+  "updated": "2026-05-29T00:00:00Z",
+  "tags": ["docker", "cli", "containers"],
+  "provider": {
+    "name": "Docker",
+    "kind": "cli",
+    "url": "https://docs.docker.com",
+    "repository": "https://github.com/docker/cli"
+  },
+  "interface": "cli",
+  "installation": { "manager": "brew", "package": "docker", "command": "brew install docker" },
+  "operations": [
+    { "name": "pull", "summary": "Download an image from a registry.", "method": "pull", "path": "docker pull <image>" },
+    { "name": "run", "summary": "Create and start a container from an image.", "method": "run", "path": "docker run [opts] <image>" },
+    { "name": "ps", "summary": "List containers.", "method": "ps", "path": "docker ps [opts]" },
+    { "name": "build", "summary": "Build an image from a Dockerfile.", "method": "build", "path": "docker build -t <tag> ." }
+  ],
+  "metrics": { "stars": 8500 },
+  "scores": { "confidence": 0.94, "freshness": 0.92, "verification": 0.95, "community": 0.9, "reputation": 0.95 },
+  "provenance": { "method": "authored" }
+}

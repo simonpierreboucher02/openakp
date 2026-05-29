@@ -1,0 +1,15 @@
+{
+  "akp": "0.1",
+  "subject": "akp:com.docker:skill:run-container@1.0.0",
+  "verifier": { "name": "openakp-verifier", "kind": "network", "domain": "verify.openakp.org" },
+  "outcome": "passed",
+  "ranAt": "2027-01-14T09:00:00Z",
+  "duration": "PT42S",
+  "environment": { "os": "linux", "arch": "arm64", "runtime": "docker-27" },
+  "checks": [
+    { "check": "Container is running", "passed": true },
+    { "check": "Service responds on the mapped port", "passed": true }
+  ],
+  "sampleSize": 250,
+  "successes": 243
+}

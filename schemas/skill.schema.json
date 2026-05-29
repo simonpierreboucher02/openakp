@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.openakp.org/v0.1/skill.schema.json",
+  "title": "OpenAKP Skill Object",
+  "description": "Executable knowledge: how to perform a task. Not documentation about a task — an actionable, validatable procedure.",
+  "type": "object",
+  "allOf": [{ "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/envelope" }],
+  "unevaluatedProperties": false,
+  "required": ["goal", "steps"],
+  "properties": {
+    "type": { "const": "skill" },
+    "goal": {
+      "type": "string",
+      "description": "The single task this skill accomplishes, stated as an outcome.",
+      "minLength": 1
+    },
+    "requirements": {
+      "type": "array",
+      "description": "Preconditions that must hold before execution.",
+      "items": { "type": "string" }
+    },
+    "dependencies": {
+      "type": "array",
+      "description": "Other AKP objects (skills, capabilities, tools) this skill needs.",
+      "items": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/reference" }
+    },
+    "environment": {
+      "type": "object",
+      "description": "Environment constraints the skill assumes.",
+      "additionalProperties": false,
+      "properties": {
+        "os": { "type": "array", "items": { "type": "string", "enum": ["macos", "linux", "windows", "ios", "android", "any"] } },
+        "shell": { "type": "string" },
+        "tools": { "type": "array", "items": { "type": "string" }, "description": "Required executables/tools (e.g. docker, node>=18)." },
+        "network": { "type": "boolean", "description": "Whether network access is required." },
+        "privileges": { "type": "string", "enum": ["user", "sudo", "root"], "default": "user" }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "description": "Parameters the skill accepts.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string", "enum": ["string", "number", "boolean", "path", "url", "secret", "enum", "object"], "default": "string" },
+          "description": { "type": "string" },
+          "required": { "type": "boolean", "default": false },
+          "default": {},
+          "enum": { "type": "array" }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "Ordered execution steps. Each step is independently describable, runnable, and verifiable.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "action": { "type": "string", "description": "What to do, in natural language." },
+          "run": { "type": "string", "description": "Concrete command/code to execute, if applicable." },
+          "expect": { "type": "string", "description": "Expected observable result of this step." },
+          "onFailure": { "type": "string", "description": "What to do if this step fails." },
+          "optional": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "validation": {
+      "type": "array",
+      "description": "Checks that confirm the goal was achieved.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check"],
+        "properties": {
+          "check": { "type": "string", "description": "What to verify." },
+          "run": { "type": "string", "description": "Command/code that performs the check." },
+          "expect": { "type": "string", "description": "Pass condition." }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "description": "Artifacts/results produced on success.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "failureModes": {
+      "type": "array",
+      "description": "Known ways this skill fails and how to recognize them.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["symptom"],
+        "properties": {
+          "symptom": { "type": "string" },
+          "cause": { "type": "string" },
+          "recovery": { "type": "string" }
+        }
+      }
+    },
+    "estimatedRuntime": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/duration" },
+    "estimatedCost": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/money" },
+    "riskLevel": { "$ref": "https://schemas.openakp.org/v0.1/common.schema.json#/$defs/riskLevel" },
+    "reversible": { "type": "boolean", "description": "Whether the effects of this skill can be cleanly undone." }
+  }
+}
