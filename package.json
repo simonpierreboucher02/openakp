@@ -19,6 +19,7 @@
     "registry": "node registry/server.mjs",
     "registry:content": "node registry/server.mjs --root content",
     "pipeline": "node tools/pipeline/run.mjs",
+    "pipeline:crates": "node tools/pipeline/crates-dump.mjs",
     "web": "node web/serve.mjs",
     "test:sdk:ts": "node sdk/typescript/test/sdk.test.ts",
     "test:sdk:py": "python3 sdk/python/tests/test_sdk.py",

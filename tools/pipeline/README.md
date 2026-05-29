@@ -49,6 +49,24 @@ and **cheat.sh** sources produce real **Skill** objects (description → `goal`,
 each example → a `{ action, run }` step, the command → `environment.tools`). Set
 `GITHUB_TOKEN` to raise GitHub's 60 req/hr limit.
 
+## Bulk ingestion (crates.io dump)
+
+The per-package BFS above is polite but bounded by how many seeds you list. For a
+genuinely large **real** corpus, use the official crates.io database dump — one
+~1.2 GB download containing every crate and every dependency (the sanctioned bulk
+method, no API hammering):
+
+```bash
+npm run pipeline:crates -- --limit 20000      # top 20k crates by downloads → ./content
+node tools/pipeline/crates-dump.mjs --limit 160000   # ~all crates
+```
+
+It streams `crates.csv` / `versions.csv` / `dependencies.csv` (≈12M rows),
+materializes the top-N crates by real download count plus their real `depends_on`
+edges (latest stable version, normal deps), validates every object, folds in the
+curated examples, and writes a registry-ready workspace. Reaching ~10⁴–10⁵ real
+objects this way is realistic; a single ecosystem cannot reach 10⁶.
+
 ## How it works
 
 1. **Seed** — read `config/seed.json` (curated real packages).

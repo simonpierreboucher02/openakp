@@ -55,10 +55,17 @@ export function createRegistry({ root } = {}) {
   function doSearch({ q = "", type, tag, publisher, limit = 20, cursor = 0 }) {
     const query = q.toLowerCase().trim();
     let items = ws.objects.map((o) => {
-      const hay = `${o.id} ${o.name} ${o.summary ?? ""} ${(o.tags ?? []).join(" ")}`.toLowerCase();
+      const name = (o.name ?? "").toLowerCase();
+      const hay = `${o.id} ${name} ${o.summary ?? ""} ${(o.tags ?? []).join(" ")}`.toLowerCase();
       let rel = 0;
       if (!query) rel = 1;
-      else for (const term of query.split(/\s+/)) if (hay.includes(term)) rel++;
+      else {
+        for (const term of query.split(/\s+/)) if (hay.includes(term)) rel++;
+        // boost name matches so exact/prefix names outrank incidental substring hits
+        if (name === query) rel += 100;
+        else if (name.startsWith(query)) rel += 12;
+        else if (name.includes(query)) rel += 3;
+      }
       return { o, rel, quality: qualityScore(o.scores) ?? 0 };
     }).filter((x) => x.rel > 0);
     if (type) items = items.filter((x) => x.o.type === type);
@@ -72,34 +79,38 @@ export function createRegistry({ root } = {}) {
     return { results: page.map((x) => summary(x.o)), total: items.length, cursor: next };
   }
 
+  // Graph traversal in BASE-AKID space (version-stripped) so reverse edges match:
+  // edges are stored with version-less `to` targets, while objects are versioned.
   function doGraph(akid, { edge, direction = "out", depth = 1 }) {
     const obj = resolveAkid(ws, akid);
-    const startId = obj ? obj.id : akid;
+    const focal = baseAkidOf(obj ? obj.id : akid);
     const maxDepth = Math.min(Number(depth) || 1, 5);
-    const adj = (id) => ws.edges.filter((e) => {
-      if (edge && e.type !== edge) return false;
-      if (direction === "out") return e.from === id;
-      if (direction === "in") return e.to === id;
-      return e.from === id || e.to === id;
-    });
-    const nodeIds = new Set([startId]);
+    const nodeBases = new Set([focal]);
     const edges = [];
     const seenEdge = new Set();
-    let frontier = [startId];
+    let frontier = [focal];
     for (let d = 0; d < maxDepth; d++) {
       const next = [];
-      for (const id of frontier) {
-        for (const e of adj(id)) {
-          const k = `${e.from}|${e.type}|${e.to}`;
-          if (!seenEdge.has(k)) { seenEdge.add(k); edges.push(e); }
-          const other = e.from === id ? e.to : e.from;
-          if (!nodeIds.has(other)) { nodeIds.add(other); next.push(other); }
+      for (const b of frontier) {
+        for (const e of ws.edges) {
+          if (edge && e.type !== edge) continue;
+          const ef = baseAkidOf(e.from), et = baseAkidOf(e.to);
+          const isOut = ef === b, isIn = et === b;
+          const match = direction === "out" ? isOut : direction === "in" ? isIn : (isOut || isIn);
+          if (!match) continue;
+          const k = `${ef}|${e.type}|${et}`;
+          if (!seenEdge.has(k)) { seenEdge.add(k); edges.push({ from: ef, type: e.type, to: et, weight: e.weight ?? null }); }
+          const other = ef === b ? et : ef;
+          if (!nodeBases.has(other)) { nodeBases.add(other); next.push(other); }
         }
       }
       frontier = next;
     }
-    const nodes = [...nodeIds].map((id) => ws.nodes.get(id) ?? { id, resolved: false });
-    return { root: startId, nodes, edges };
+    const nodes = [...nodeBases].map((b) => {
+      const o = ws.byBase.get(b)?.[0];
+      return o ? { id: o.id, type: o.type, name: o.name, resolved: true } : { id: b, type: null, name: null, resolved: false };
+    });
+    return { root: focal, nodes, edges };
   }
 
   function doVerification(akid) {

@@ -36,8 +36,8 @@ await test("SDK search() returns ranked summaries with quality scores", async ()
   assert.ok(results.length >= 2);
   assert.equal(results[0].publisher, "docker.com");
   assert.ok(typeof results[0].quality === "number");
-  // ranked by relevance then quality (descending quality among equal relevance)
-  assert.ok(results[0].quality >= results[results.length - 1].quality - 1e-9 || results.length === 1);
+  // every result carries a numeric composite quality (ranking is relevance-first)
+  assert.ok(results.every((r) => typeof r.quality === "number"));
 });
 
 await test("SDK search() honors the type filter", async () => {
