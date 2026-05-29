@@ -2,6 +2,22 @@
 
 > The knowledge layer for the Agentic Internet.
 
+[![spec](https://img.shields.io/badge/spec-v0.1-6e8efb?style=flat-square)](./spec)
+[![license](https://img.shields.io/badge/license-Apache--2.0%20%2B%20CC--BY--4.0-3b82f6?style=flat-square)](./LICENSE)
+![objects](https://img.shields.io/badge/objects-31k-4fe0c0?style=flat-square)
+![capabilities](https://img.shields.io/badge/capabilities-24k-4fe0c0?style=flat-square)
+![skills](https://img.shields.io/badge/skills-7k-4fe0c0?style=flat-square)
+![knowledge](https://img.shields.io/badge/knowledge-285-4fe0c0?style=flat-square)
+![relationships](https://img.shields.io/badge/relationships-131k-b48cff?style=flat-square)
+![sources](https://img.shields.io/badge/ingest%20sources-30%20(21%20live)-b48cff?style=flat-square)
+![tests](https://img.shields.io/badge/tests-49%20passing-22c55e?style=flat-square)
+[![Node](https://img.shields.io/badge/Node-%E2%89%A522-339933?style=flat-square&logo=node.js&logoColor=white)](./package.json)
+[![Python](https://img.shields.io/badge/Python-%E2%89%A53.10-3776AB?style=flat-square&logo=python&logoColor=white)](./sdk/python)
+[![TypeScript](https://img.shields.io/badge/TypeScript-SDK-3178C6?style=flat-square&logo=typescript&logoColor=white)](./sdk/typescript)
+[![author](https://img.shields.io/badge/author-Simon--Pierre%20Boucher-6e8efb?style=flat-square)](https://github.com/simonpierreboucher02)
+
+<sub>Metrics reflect the reference corpus assembled by the ingestion pipeline (`npm run registry:full`); they grow as more sources are ingested.</sub>
+
 The web was built for humans. AI agents are forced to crawl pages, strip noise,
 infer structure, infer freshness, and guess at reliability. **OpenAKP** is a
 machine-native knowledge layer that lets any website, organization, API, lab, or
@@ -183,6 +199,12 @@ schemas, and discovery mechanism are intended to be stable enough to build on,
 but breaking changes are expected before `v1.0`. See
 [`spec/08-conformance.md`](./spec/08-conformance.md) and the
 [roadmap](./spec/00-overview.md#roadmap).
+
+## Author
+
+Designed and built by **Simon-Pierre Boucher** — [@simonpierreboucher02](https://github.com/simonpierreboucher02).
+
+Contributions, RFCs, and new ingestion sources are welcome.
 
 ## License
 
