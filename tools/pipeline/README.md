@@ -67,6 +67,22 @@ edges (latest stable version, normal deps), validates every object, folds in the
 curated examples, and writes a registry-ready workspace. Reaching ~10⁴–10⁵ real
 objects this way is realistic; a single ecosystem cannot reach 10⁶.
 
+## Many ecosystems via ecosyste.ms
+
+[ecosyste.ms](https://ecosyste.ms) exposes one uniform API over 100+ package
+registries. `ecosystems.mjs` uses it to ingest ecosystems we don't have dedicated
+ingesters for — by default hex (Elixir), pub (Dart), CRAN (R), CPAN (Perl),
+Hackage (Haskell), Clojars (Clojure), CocoaPods (Swift/ObjC), conda — fetching
+the most-downloaded packages per registry and mining real `depends_on` edges from
+each package's latest version:
+
+```bash
+npm run pipeline:ecosystems -- --limit 400
+node tools/pipeline/ecosystems.mjs --registries hex.pm,pub.dev --limit 1000
+```
+
+Writes to `content-eco/`; serve it alongside the rest with `npm run registry:full`.
+
 ## How it works
 
 1. **Seed** — read `config/seed.json` (curated real packages).
