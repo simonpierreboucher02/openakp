@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: schemas · catalog · SDKs · registry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24" # >= 23.6 so .ts runs via native type-stripping
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate schemas + examples
+        run: npm run validate
+
+      - name: Build catalog (counts in sync)
+        run: npm run build -- --check
+
+      - name: TypeScript SDK tests
+        run: npm run test:sdk:ts
+
+      - name: Python SDK tests
+        run: npm run test:sdk:py
+
+      - name: Registry integration tests
+        run: npm run test:registry

@@ -2,6 +2,7 @@
 
 > The knowledge layer for the Agentic Internet.
 
+[![CI](https://github.com/simonpierreboucher02/openakp/actions/workflows/ci.yml/badge.svg)](https://github.com/simonpierreboucher02/openakp/actions/workflows/ci.yml)
 [![spec](https://img.shields.io/badge/spec-v0.1-6e8efb?style=flat-square)](./spec)
 [![license](https://img.shields.io/badge/license-Apache--2.0%20%2B%20CC--BY--4.0-3b82f6?style=flat-square)](./LICENSE)
 ![objects](https://img.shields.io/badge/objects-31k-4fe0c0?style=flat-square)
