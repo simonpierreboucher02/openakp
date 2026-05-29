@@ -18,6 +18,7 @@
     <nav class="nav-links">
       <a href="#what">Protocol</a>
       <a href="#explore">Registry</a>
+      <a href="#sources">Sources</a>
       <a href="#verify">Verification</a>
       <a href="#roadmap">Roadmap</a>
       <a href="#foundation">Foundation</a>
@@ -154,6 +155,28 @@
       <div id="results" class="results"></div>
       <div class="search-hint">Source: <span id="searchSource">embedded snapshot</span> · run <code>npm run registry</code> for live results</div>
     </div>
+  </section>
+
+  <!-- SOURCES (ingestable places & databases) -->
+  <section id="sources" class="section">
+    <div class="section-head">
+      <h2>Sources to ingest</h2>
+      <p>OpenAKP grows by ingesting the open web. These are real places &amp; databases an agent-knowledge layer can pull from — <span class="dim">live = an ingester ships today; candidate = a known source with a real ingest method.</span></p>
+    </div>
+    <div class="src-bar">
+      <input id="srcQ" type="search" placeholder="Search sources… (e.g. python, dataset, research, dump)" autocomplete="off" />
+      <div class="search-types" id="srcFilter">
+        <button data-cat="" class="active">All</button>
+        <button data-cat="packages">Packages</button>
+        <button data-cat="skills">Skills</button>
+        <button data-cat="dataset">Datasets</button>
+        <button data-cat="research">Research</button>
+        <button data-cat="knowledge">Knowledge</button>
+        <button data-cat="docs">Docs</button>
+        <button data-cat="meta">Meta</button>
+      </div>
+    </div>
+    <div id="srcList" class="src-grid"></div>
   </section>
 
   <!-- SKILLS (live) -->

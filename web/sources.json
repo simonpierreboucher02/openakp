@@ -1,0 +1,35 @@
+{
+  "description": "Catalog of real, ingestable sources for OpenAKP. `live` = an ingester exists in tools/pipeline; `candidate` = a real source with a known ingest method, not yet implemented.",
+  "sources": [
+    { "name": "npm", "category": "packages", "status": "live", "method": "api", "url": "https://registry.npmjs.org", "ingest": "registry.npmjs.org/<pkg> + downloads API", "note": "JavaScript packages + dependency graph + READMEs" },
+    { "name": "PyPI", "category": "packages", "status": "live", "method": "api", "url": "https://pypi.org", "ingest": "pypi.org/pypi/<pkg>/json", "note": "Python packages, deps (requires_dist), long-description READMEs" },
+    { "name": "crates.io", "category": "packages", "status": "live", "method": "dump", "url": "https://crates.io", "ingest": "official db-dump.tar.gz (~274k crates)", "note": "Rust crates — bulk DB dump, the whole registry in one download" },
+    { "name": "Go modules", "category": "packages", "status": "live", "method": "sparse-index", "url": "https://proxy.golang.org", "ingest": "proxy.golang.org/<mod>/@v/<ver>.mod", "note": "Go modules, deps parsed from go.mod" },
+    { "name": "RubyGems", "category": "packages", "status": "live", "method": "api", "url": "https://rubygems.org", "ingest": "rubygems.org/api/v1/gems/<g>.json", "note": "Ruby gems + runtime deps; compact index also available" },
+    { "name": "Maven Central", "category": "packages", "status": "live", "method": "api", "url": "https://search.maven.org", "ingest": "search API + repo1.maven.org POM", "note": "Java/JVM artifacts, deps from pom.xml" },
+    { "name": "Homebrew", "category": "packages", "status": "live", "method": "api", "url": "https://formulae.brew.sh", "ingest": "formulae.brew.sh/api/formula/<x>.json", "note": "macOS/Linux CLI tools + dependencies" },
+    { "name": "Packagist", "category": "packages", "status": "live", "method": "api", "url": "https://packagist.org", "ingest": "packagist.org/packages/<v>/<p>.json", "note": "PHP/Composer packages + require graph" },
+    { "name": "NuGet", "category": "packages", "status": "live", "method": "api", "url": "https://www.nuget.org", "ingest": "api.nuget.org flat container + .nuspec", "note": ".NET packages, deps from nuspec" },
+    { "name": "GitHub", "category": "code", "status": "live", "method": "api", "url": "https://github.com", "ingest": "api.github.com/repos/<o>/<r>", "note": "Repositories → capabilities + stars/metrics" },
+    { "name": "tldr-pages", "category": "skills", "status": "live", "method": "git", "url": "https://tldr.sh", "ingest": "GitHub tree + raw markdown (~7k pages)", "note": "Command-line how-tos → executable Skills" },
+    { "name": "cheat.sh", "category": "skills", "status": "live", "method": "api", "url": "https://cheat.sh", "ingest": "cheat.sh/<topic>", "note": "Community cheatsheets → Skills" },
+
+    { "name": "ecosyste.ms", "category": "meta", "status": "candidate", "method": "api", "url": "https://ecosyste.ms", "ingest": "packages.ecosyste.ms REST API (uniform across 60+ registries)", "note": "★ One API indexing 60+ package ecosystems — the highest-leverage next source" },
+    { "name": "Hex.pm", "category": "packages", "status": "candidate", "method": "api", "url": "https://hex.pm", "ingest": "hex.pm/api/packages/<name>", "note": "Elixir/Erlang packages + deps" },
+    { "name": "Pub.dev", "category": "packages", "status": "candidate", "method": "api", "url": "https://pub.dev", "ingest": "pub.dev/api/packages/<name>", "note": "Dart/Flutter packages + deps" },
+    { "name": "Hackage", "category": "packages", "status": "candidate", "method": "sparse-index", "url": "https://hackage.haskell.org", "ingest": "01-index.tar.gz / per-package cabal", "note": "Haskell packages, deps from .cabal" },
+    { "name": "CRAN", "category": "packages", "status": "candidate", "method": "dump", "url": "https://cran.r-project.org", "ingest": "PACKAGES file (all packages + Depends/Imports)", "note": "R packages — single metadata index" },
+    { "name": "conda-forge", "category": "packages", "status": "candidate", "method": "dump", "url": "https://conda-forge.org", "ingest": "channel repodata.json", "note": "Cross-language scientific packages + deps" },
+    { "name": "CocoaPods", "category": "packages", "status": "candidate", "method": "git", "url": "https://cocoapods.org", "ingest": "Specs git repo (podspec JSON)", "note": "Swift/Obj-C packages + deps" },
+    { "name": "MetaCPAN", "category": "packages", "status": "candidate", "method": "api", "url": "https://metacpan.org", "ingest": "fastapi.metacpan.org", "note": "Perl modules + deps" },
+    { "name": "Hugging Face", "category": "models", "status": "candidate", "method": "api", "url": "https://huggingface.co", "ingest": "huggingface.co/api/models + /api/datasets", "note": "ML models & datasets → capabilities + datasets" },
+    { "name": "OpenAlex", "category": "research", "status": "candidate", "method": "dump", "url": "https://openalex.org", "ingest": "REST API + full snapshot on Zenodo (~250M works)", "note": "Scholarly works/authors → knowledge graph at planetary scale" },
+    { "name": "arXiv", "category": "research", "status": "candidate", "method": "api", "url": "https://arxiv.org", "ingest": "OAI-PMH metadata + bulk on Kaggle", "note": "Preprints → Knowledge objects (papers)" },
+    { "name": "Zenodo", "category": "dataset", "status": "candidate", "method": "api", "url": "https://zenodo.org", "ingest": "zenodo.org/api/records REST", "note": "Datasets/software with DOIs → datasets" },
+    { "name": "data.gov", "category": "dataset", "status": "candidate", "method": "api", "url": "https://data.gov", "ingest": "CKAN API (catalog.data.gov)", "note": "US government open datasets" },
+    { "name": "Software Heritage", "category": "code", "status": "candidate", "method": "api", "url": "https://www.softwareheritage.org", "ingest": "archive.softwareheritage.org/api", "note": "Universal source-code archive" },
+    { "name": "Stack Exchange", "category": "knowledge", "status": "candidate", "method": "dump", "url": "https://archive.org/details/stackexchange", "ingest": "quarterly data dump (CC-BY-SA)", "note": "Q&A → Knowledge objects (problems + accepted answers)" },
+    { "name": "MDN Web Docs", "category": "docs", "status": "candidate", "method": "git", "url": "https://developer.mozilla.org", "ingest": "mdn/content git repo (markdown)", "note": "Web platform documentation → Knowledge" },
+    { "name": "DevDocs", "category": "docs", "status": "candidate", "method": "api", "url": "https://devdocs.io", "ingest": "documents.devdocs.io bundles", "note": "Aggregated API docs for many languages/frameworks" }
+  ]
+}

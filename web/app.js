@@ -348,11 +348,13 @@ function renderObjectPage(o, n) {
   else if (o.type === "workflow") main = renderWorkflow(o);
   const rel = (o.type !== "capability") && (n.out.length || n.inc.length)
     ? section("Relationships", relList(n.out, "out") + relList(n.inc, "in")) : "";
+  const rawLink = REGISTRY ? `${REGISTRY}/v0/objects/${encodeURIComponent(o.id)}` : null;
   $objectView.innerHTML = `
     <div class="obj-back" data-back>← Back to OpenAKP</div>
-    <div class="d-head"><span class="d-type">${escapeHtml(o.type)}</span></div>
+    <div class="d-crumb"><span data-back>Registry</span> <span class="sep">/</span> <span>${escapeHtml(o.type)}</span> <span class="sep">/</span> <span class="cur">${escapeHtml(o.slug || o.name)}</span></div>
+    <div class="d-head"><span class="d-type">${escapeHtml(o.type)}</span>${o.scores ? `<span class="d-qpill">quality ${(qualityScore(o.scores) ?? 0).toFixed(2)}</span>` : ""}</div>
     <div class="d-title">${escapeHtml(o.name)}</div>
-    <div class="d-akid">${escapeHtml(o.id)} <span class="copy" data-copy="${escapeHtml(o.id)}">copy</span></div>
+    <div class="d-akid">${escapeHtml(o.id)} <span class="copy" data-copy="${escapeHtml(o.id)}">copy</span>${rawLink ? ` <a class="copy" href="${escapeHtml(rawLink)}" target="_blank" rel="noopener">raw JSON ↗</a>` : ""}</div>
     <div class="d-meta">${escapeHtml(o.publisher?.name || o.publisher?.domain || "")} · ${escapeHtml(o.license || "")} ${o.tags?.length ? "· " + o.tags.slice(0, 8).join(", ") : ""}</div>
     ${o.summary ? `<div class="d-meta" style="color:var(--text);margin-top:12px;max-width:680px">${escapeHtml(o.summary)}</div>` : ""}
     <div class="obj-grid">
@@ -515,9 +517,45 @@ async function loadRealData() {
   }
 }
 
+// ===== Sources catalog (places & databases to ingest) =====
+let SOURCES = [];
+let srcCat = "";
+async function loadSources() {
+  try { SOURCES = (await (await fetch("./sources.json")).json()).sources || []; }
+  catch { SOURCES = []; }
+  renderSources();
+}
+function renderSources() {
+  const list = document.getElementById("srcList");
+  if (!list) return;
+  const q = (document.getElementById("srcQ")?.value || "").toLowerCase().trim();
+  let items = SOURCES.filter((s) => {
+    if (srcCat && s.category !== srcCat) return false;
+    if (!q) return true;
+    return `${s.name} ${s.category} ${s.method} ${s.note} ${s.ingest} ${s.status}`.toLowerCase().includes(q);
+  });
+  items.sort((a, b) => (a.status === b.status ? a.name.localeCompare(b.name) : a.status === "live" ? -1 : 1));
+  const liveN = SOURCES.filter((s) => s.status === "live").length;
+  list.innerHTML = items.map((s) => `
+    <div class="src-card">
+      <div class="src-top"><span class="src-name">${escapeHtml(s.name)}</span><span class="src-badge ${s.status === "live" ? "src-live" : "src-cand"}">${s.status}</span></div>
+      <div class="src-note">${escapeHtml(s.note || "")}</div>
+      <div class="src-meta"><span class="src-method">${escapeHtml(s.method)}</span><span>${escapeHtml(s.category)}</span><a class="src-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml((s.url || "").replace(/^https?:\/\//, ""))} ↗</a></div>
+      <div class="src-meta">ingest: <code style="color:var(--accent-3);font-family:var(--mono)">${escapeHtml(s.ingest || "")}</code></div>
+    </div>`).join("") + `<div class="src-count" style="grid-column:1/-1">showing ${items.length} of ${SOURCES.length} sources · ${liveN} live, ${SOURCES.length - liveN} candidates</div>`;
+}
+document.getElementById("srcQ")?.addEventListener("input", () => { clearTimeout(window.__srcTimer); window.__srcTimer = setTimeout(renderSources, 120); });
+document.getElementById("srcFilter")?.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  srcCat = b.dataset.cat;
+  document.querySelectorAll("#srcFilter button").forEach((x) => x.classList.toggle("active", x === b));
+  renderSources();
+});
+
 // init — load real stats/verifications/skills, run the first search, then route
 // (opens a deep-linked object page if the URL carries #akp:...).
 loadRealData().finally(() => {
   runSearch();
   route();
 });
+loadSources();
